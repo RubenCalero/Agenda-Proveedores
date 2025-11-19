@@ -1,0 +1,152 @@
+import sqlite3
+from Proveedor import Proveedor
+import tkinter
+
+conn = sqlite3.connect("datos.db")
+cursor = conn.cursor()
+cursor.execute("""
+    create table if not exists proveedores (
+        codigo integer primary key autoincrement,
+        nombre text,
+        direccion text,
+        telefono text,
+        email text,
+        razonSocial text,
+        pais text,
+        idioma text,
+        precio text      
+    )
+""")
+
+def annadirProveedor():
+    ventana = tkinter.Tk()
+    ventana.geometry("500x400")
+
+    tituloLabel = tkinter.Label(ventana, text="Ingresa los datos del nuevo proveedor:")
+    tituloLabel.pack()
+    
+    nombreLabel = tkinter.Label(ventana, text="Nombre:")
+    nombreLabel.pack()
+    nombreCajaTexto = tkinter.Entry(ventana)
+    nombreCajaTexto.pack()
+
+    direccionLabel = tkinter.Label(ventana, text="Direccion:")
+    direccionLabel.pack()
+    direccionCajaTexto = tkinter.Entry(ventana)
+    direccionCajaTexto.pack()
+
+    telefonoLabel = tkinter.Label(ventana, text="Teléfono:")
+    telefonoLabel.pack()
+    telefonoCajaTexto = tkinter.Entry(ventana)
+    telefonoCajaTexto.pack()
+
+    emailLabel = tkinter.Label(ventana, text="Email:")
+    emailLabel.pack()
+    emailCajaTexto = tkinter.Entry(ventana)
+    emailCajaTexto.pack()
+
+    razonSocialLabel = tkinter.Label(ventana, text="Razon Social:")
+    razonSocialLabel.pack()
+    razonSocialCajaTexto = tkinter.Entry(ventana)
+    razonSocialCajaTexto.pack()
+
+    paisLabel = tkinter.Label(ventana, text="País:")
+    paisLabel.pack()
+    paisCajaTexto = tkinter.Entry(ventana)
+    paisCajaTexto.pack()
+
+    idiomaLabel = tkinter.Label(ventana, text="Idioma:")
+    idiomaLabel.pack()
+    idiomaCajaTexto = tkinter.Entry(ventana)
+    idiomaCajaTexto.pack()
+
+    precioLabel = tkinter.Label(ventana, text="Precio:")
+    precioLabel.pack()
+    precioCajaTexto = tkinter.Entry(ventana)
+    precioCajaTexto.pack()
+
+    def guardarDatos():
+        nombre = nombreCajaTexto.get().lower()  # Convertir a minúsculas
+        direccion = direccionCajaTexto.get().lower()  # Convertir a minúsculas
+        telefono = telefonoCajaTexto.get().lower()  # Convertir a minúsculas si lo necesitas
+        email = emailCajaTexto.get().lower()  # Convertir a minúsculas
+        razonSocial = razonSocialCajaTexto.get().lower()  # Convertir a minúsculas
+        pais = paisCajaTexto.get().lower()  # Convertir a minúsculas
+        idioma = idiomaCajaTexto.get().lower()  # Convertir a minúsculas
+        precio = precioCajaTexto.get()  # No es necesario convertir el precio a minúsculas
+
+        cursor.execute("INSERT INTO proveedores (nombre, direccion, telefono, email, razonSocial, pais, idioma, precio) VALUES (?,?,?,?,?,?,?,?)", 
+                    (nombre, direccion, telefono, email, razonSocial, pais, idioma, precio))
+        conn.commit()
+
+
+    botonEnviar = tkinter.Button(ventana, text = "Guardar", command = guardarDatos)
+    botonEnviar.pack()
+
+    ventana.mainloop()
+    
+def borrarProveedor(codigo):
+    cursor.execute("delete from proveedores where codigo = ?", (codigo,))
+    conn.commit()
+    print(f"Proveedor con código {codigo} eliminado correctamente.")
+
+def mostrarTodosLosProveedores():
+    cursor.execute("SELECT * FROM proveedores")
+    proveedores = cursor.fetchall()  # Obtener todos los resultados
+    
+    if not proveedores:
+        print("No hay proveedores en la base de datos.")
+        return
+    
+    for proveedor in proveedores:
+        print(f"ID: {proveedor[0]}, Nombre: {proveedor[1]}, Dirección: {proveedor[2]}, Teléfono: {proveedor[3]}, "
+              f"Email: {proveedor[4]}, Razón Social: {proveedor[5]}, País: {proveedor[6]}, Idioma: {proveedor[7]}, Precio: {proveedor[8]}")
+
+def modificarProveedor(codigo):
+    # Verificar si el proveedor existe
+    cursor.execute("SELECT * FROM proveedores WHERE codigo = ?", (codigo,))
+    proveedor = cursor.fetchone()
+
+    if not proveedor:
+        print("Proveedor no encontrado.")
+        return
+
+    # Mostrar valores actuales y permitir modificar solo si el usuario ingresa algo nuevo
+    nombre = input(f"Nombre ({proveedor[1]}): ") or proveedor[1]
+    direccion = input(f"Dirección ({proveedor[2]}): ") or proveedor[2]
+    telefono = input(f"Teléfono ({proveedor[3]}): ") or proveedor[3]
+    email = input(f"Email ({proveedor[4]}): ") or proveedor[4]
+    razonSocial = input(f"Tipo de proveedor ({proveedor[5]}): ") or proveedor[5]
+    pais = input(f"País ({proveedor[6]}): ") or proveedor[6]
+    idioma = input(f"Idioma ({proveedor[7]}): ") or proveedor[7]
+    precio = input(f"Precio ({proveedor[8]}): ") or proveedor[8]
+
+    # Actualizar los datos en la base de datos
+    cursor.execute("""
+        UPDATE proveedores 
+        SET nombre = ?, direccion = ?, telefono = ?, email = ?, razonSocial = ?, pais = ?, idioma = ?, precio = ?
+        WHERE codigo = ?
+    """, (nombre, direccion, telefono, email, razonSocial, pais, idioma, precio, codigo))
+
+    conn.commit()
+    print(f"Proveedor con código {codigo} modificado correctamente.")
+
+def consultarProveedor(codigo):
+    cursor.execute("SELECT * FROM proveedores where codigo = ?", (codigo,))
+    proveedor = cursor.fetchone()  # Obtener el resultado
+    
+    if not proveedor:
+        print("No hay proveedores en la base de datos.")
+        return
+    
+    print(f"ID: {proveedor[0]}, Nombre: {proveedor[1]}, Dirección: {proveedor[2]}, Teléfono: {proveedor[3]}, "
+              f"Email: {proveedor[4]}, Razón Social: {proveedor[5]}, País: {proveedor[6]}, Idioma: {proveedor[7]}, Precio: {proveedor[8]}")
+
+
+#def consultarProveedor2():
+
+
+
+
+
+

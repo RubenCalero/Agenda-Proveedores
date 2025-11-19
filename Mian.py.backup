@@ -1,0 +1,28 @@
+menu = '''1 - Añadir Proveedor.
+2 - Borrar Proveedor.
+3 - Modificar Poveedor.
+4 - Consultar Proveedor.
+5 - Ver todos los proveedores.
+6 - Salir.'''
+
+while True:
+    print(menu)
+    opcion = int(input("Elige una opción:"))
+    if opcion==1:
+        Agenda.annadirProveedor()
+    elif opcion == 2:
+        num = int(input("Código del proveedor que quieres borrar:"))
+        Agenda.borrarProveedor(num)
+    elif opcion == 3:
+        num = int(input("Código del proveedor que quieres modificar:")) 
+        Agenda.modificarProveedor(num)
+    elif opcion == 4:
+        num = int(input("Código del proveedor que quieres consultar:"))
+        Agenda.consultarProveedor(num)
+    elif opcion == 5:
+        Agenda.mostrarTodosLosProveedores()
+    elif opcion == 6:
+        print("...SALIENDO...")
+        break
+    else:
+        print('Opción NO válida, por favor elige de nuevo.')"

@@ -1,0 +1,57 @@
+
+from Proveedor import Proveedor
+
+agenda = []
+
+
+def annadirProveedor():
+    nombre = input("Nombre:")
+    direccion = input("Dirección:")
+    telefono = input("Teléfono:")
+    email = input("Email:")
+    razonSocial = input("Tipo de proveedor:")
+    pais = input("País:")
+    idioma = input("Idioma:")
+    precio = input("Precio:")
+
+    agenda.append(Proveedor(nombre, direccion, telefono, email, razonSocial, pais, idioma, precio))
+
+def mostrarTodosLosProveedores():
+    for i in agenda:
+        print(i)
+
+def consultarProveedor(codigo):
+    for i in agenda:
+        if codigo == i.codigo:
+            print(i)
+            break
+    print("Proveedor no encontrado")
+
+def modificarProveedor(codigo):
+    for i in range(len(agenda)):  # Usar un índice para acceder a la lista
+        if codigo == agenda[i].codigo:
+            # Obtener los valores actuales del proveedor
+            proveedor_actual = agenda[i]
+
+            # Solicitar nuevos valores, manteniendo los actuales si el input es vacío
+            nombre = input(f"Nombre ({proveedor_actual.nombre}): ") or proveedor_actual.nombre
+            direccion = input(f"Dirección ({proveedor_actual.direccion}): ") or proveedor_actual.direccion
+            telefono = input(f"Teléfono ({proveedor_actual.telefono}): ") or proveedor_actual.telefono
+            email = input(f"Email ({proveedor_actual.email}): ") or proveedor_actual.email
+            razonSocial = input(f"Tipo de proveedor ({proveedor_actual.razonSocial}): ") or proveedor_actual.razonSocial
+            pais = input(f"País ({proveedor_actual.pais}): ") or proveedor_actual.pais
+            idioma = input(f"Idioma ({proveedor_actual.idioma}): ") or proveedor_actual.idioma
+            precio = input(f"Precio ({proveedor_actual.precio}): ") or proveedor_actual.precio
+
+            # Actualizar el proveedor en la lista
+            agenda[i] = Proveedor(nombre, direccion, telefono, email, razonSocial, pais, idioma, precio)
+            print(f"Proveedor con código {codigo} modificado.")
+            break
+    else:
+        print("Proveedor no encontrado")
+
+def borrarProveedor(codigo):
+    for i in agenda:
+        if codigo == i.codigo:
+            agenda.remove(i)
+            break

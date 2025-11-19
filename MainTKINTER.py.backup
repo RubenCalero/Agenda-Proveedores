@@ -1,0 +1,429 @@
+import math
+from Proveedor import Proveedor
+import sqlite3
+import tkinter
+from tkinter import messagebox
+
+ventana = tkinter.Tk()
+ventana.geometry("700x600")
+
+conn = sqlite3.connect("datos.db")
+cursor = conn.cursor()
+cursor.execute("""
+    create table if not exists proveedores (
+        codigo integer primary key autoincrement,
+        nombre text,
+        direccion text,
+        telefono text,
+        email text,
+        razonSocial text,
+        pais text,
+        idioma text,
+        precio text      
+    )
+""")
+
+# Función para volver a la pantalla principal
+def ventanaPrincipal():
+    for widget in ventana.winfo_children():
+        widget.destroy()
+
+    # Agregar contenido de la pantalla principal
+    etiquetaTitulo = tkinter.Label(ventana, text="Agenda de Proveedores")
+    etiquetaTitulo.pack()
+
+    # Botones para las acciones
+    botAnnadir = tkinter.Button(ventana, text="Añadir Proveedor", command=annadirProveedor)
+    botAnnadir.pack()
+    botBorrar = tkinter.Button(ventana, text="Borrar Proveedor", command=borrarProveedor)
+    botBorrar.pack()
+    botModificar = tkinter.Button(ventana, text="Modificar Proveedor", command=modificarProveedor)
+    botModificar.pack()
+    botConsultar = tkinter.Button(ventana, text="Consultar Proveedor", command=consultarCualquierProveedor)
+    botConsultar.pack()
+    botSalir = tkinter.Button(ventana, text="Salir", command=ventana.quit)
+    botSalir.pack()
+
+    etiquetaFooter = tkinter.Label(ventana, text="Powered by Rubén Calero")
+    etiquetaFooter.pack(side=tkinter.BOTTOM)
+
+# Función para añadir un proveedor
+def annadirProveedor():
+    for elemento in ventana.winfo_children():
+        elemento.destroy()
+
+    # Crear el formulario de proveedor
+    tituloLabel = tkinter.Label(ventana, text="Ingresa los datos del nuevo proveedor:")
+    tituloLabel.pack()
+    
+    nombreLabel = tkinter.Label(ventana, text="Nombre:")
+    nombreLabel.pack()
+    nombreCajaTexto = tkinter.Entry(ventana)
+    nombreCajaTexto.pack()
+
+    direccionLabel = tkinter.Label(ventana, text="Dirección:")
+    direccionLabel.pack()
+    direccionCajaTexto = tkinter.Entry(ventana)
+    direccionCajaTexto.pack()
+
+    telefonoLabel = tkinter.Label(ventana, text="Teléfono:")
+    telefonoLabel.pack()
+    telefonoCajaTexto = tkinter.Entry(ventana)
+    telefonoCajaTexto.pack()
+
+    emailLabel = tkinter.Label(ventana, text="Email:")
+    emailLabel.pack()
+    emailCajaTexto = tkinter.Entry(ventana)
+    emailCajaTexto.pack()
+
+    razonSocialLabel = tkinter.Label(ventana, text="Razón Social:")
+    razonSocialLabel.pack()
+    razonSocialCajaTexto = tkinter.Entry(ventana)
+    razonSocialCajaTexto.pack()
+
+    paisLabel = tkinter.Label(ventana, text="País:")
+    paisLabel.pack()
+    paisCajaTexto = tkinter.Entry(ventana)
+    paisCajaTexto.pack()
+
+    idiomaLabel = tkinter.Label(ventana, text="Idioma:")
+    idiomaLabel.pack()
+    idiomaCajaTexto = tkinter.Entry(ventana)
+    idiomaCajaTexto.pack()
+
+    precioLabel = tkinter.Label(ventana, text="Precio:")
+    precioLabel.pack()
+    precioCajaTexto = tkinter.Entry(ventana)
+    precioCajaTexto.pack()
+
+    # Función para guardar los datos
+    def guardarDatos():
+        nombre = nombreCajaTexto.get().strip().lower()
+        direccion = direccionCajaTexto.get().strip().lower()
+        telefono = telefonoCajaTexto.get().strip().lower()
+        email = emailCajaTexto.get().strip().lower()
+        razonSocial = razonSocialCajaTexto.get().strip().lower()
+        pais = paisCajaTexto.get().strip().lower()
+        idioma = idiomaCajaTexto.get().strip().lower()
+        precio = precioCajaTexto.get()
+
+        # Guardar en la base de datos
+        cursor.execute("INSERT INTO proveedores (nombre, direccion, telefono, email, razonSocial, pais, idioma, precio) VALUES (?,?,?,?,?,?,?,?)", 
+                    (nombre, direccion, telefono, email, razonSocial, pais, idioma, precio))
+        conn.commit()
+
+        # Mostrar mensaje de éxito
+        messagebox.showinfo("Éxito", "Proveedor guardado correctamente!")
+
+        # Limpiar los campos
+        nombreCajaTexto.delete(0, tkinter.END)
+        direccionCajaTexto.delete(0, tkinter.END)
+        telefonoCajaTexto.delete(0, tkinter.END)
+        emailCajaTexto.delete(0, tkinter.END)
+        razonSocialCajaTexto.delete(0, tkinter.END)
+        paisCajaTexto.delete(0, tkinter.END)
+        idiomaCajaTexto.delete(0, tkinter.END)
+        precioCajaTexto.delete(0, tkinter.END)
+
+    # Botón para guardar los datos
+    botonEnviar = tkinter.Button(ventana, text="Guardar", command=guardarDatos)
+    botonEnviar.pack()
+
+    # Botón para volver a la pantalla principal
+    def volverAtras():
+        ventanaPrincipal()
+
+    botonVolver = tkinter.Button(ventana, text="Volver", command=volverAtras)
+    botonVolver.pack()
+
+# Función para borrar un proveedor
+def borrarProveedor():
+    for elemento in ventana.winfo_children():
+        elemento.destroy()
+
+    # Crear el formulario de proveedor
+    tituloLabel = tkinter.Label(ventana, text="Borrar proveedor:")
+    tituloLabel.pack()
+    
+    idLabel = tkinter.Label(ventana, text="ID del proveedor:")
+    idLabel.pack()
+    idCajaTexto = tkinter.Entry(ventana)
+    idCajaTexto.pack()
+
+
+    # Función para borrar los datos
+    def borrarDatos():
+        id = idCajaTexto.get().strip()
+
+        # Guardar en la base de datos
+        cursor.execute("DELETE FROM proveedores WHERE codigo = ?", (id,))
+        conn.commit()
+
+        # Mostrar mensaje de éxito
+        messagebox.showinfo("Éxito", "Proveedor eliminado correctamente.")
+
+        # Limpiar los campos
+        idCajaTexto.delete(0, tkinter.END)
+
+
+    # Botón para guardar los datos
+    botonEnviar = tkinter.Button(ventana, text="Borrar", command=borrarDatos)
+    botonEnviar.pack()
+
+    # Botón para volver a la pantalla principal
+    def volverAtras():
+        ventanaPrincipal()
+
+    botonVolver = tkinter.Button(ventana, text="Volver", command=volverAtras)
+    botonVolver.pack()
+
+
+def consultarCualquierProveedor():
+    for elemento in ventana.winfo_children():
+        elemento.destroy()
+
+    # Crear el formulario de búsqueda
+    tituloLabel = tkinter.Label(ventana, text="Buscar proveedor:")
+    tituloLabel.pack()
+
+    nombreLabel = tkinter.Label(ventana, text="Nombre:")
+    nombreLabel.pack()
+    nombreCajaTexto = tkinter.Entry(ventana)
+    nombreCajaTexto.pack()
+
+    razonSocialLabel = tkinter.Label(ventana, text="Razón Social:")
+    razonSocialLabel.pack()
+    razonSocialCajaTexto = tkinter.Entry(ventana)
+    razonSocialCajaTexto.pack()
+
+    paisLabel = tkinter.Label(ventana, text="País:")
+    paisLabel.pack()
+    paisCajaTexto = tkinter.Entry(ventana)
+    paisCajaTexto.pack()
+
+    idiomaLabel = tkinter.Label(ventana, text="Idioma:")
+    idiomaLabel.pack()
+    idiomaCajaTexto = tkinter.Entry(ventana)
+    idiomaCajaTexto.pack()
+
+    # Frame para los resultados y botones de paginación
+    resultadosFrame = tkinter.Frame(ventana)
+    resultadosFrame.pack()
+
+    botonesFrame = tkinter.Frame(ventana)
+    botonesFrame.pack()
+
+    paginaActual = 0  # Página inicial
+    proveedores = []  # Lista donde se guardarán los proveedores encontrados
+
+    def buscarPorDatos():
+        nonlocal paginaActual, proveedores
+        nombre = nombreCajaTexto.get().strip().lower()
+        razonSocial = razonSocialCajaTexto.get().strip().lower()
+        pais = paisCajaTexto.get().strip().lower()
+        idioma = idiomaCajaTexto.get().strip().lower()
+
+        # Ejecutar consulta SQL
+        cursor.execute(
+            "SELECT * FROM proveedores WHERE nombre LIKE ? AND razonSocial LIKE ? AND pais LIKE ? AND idioma LIKE ?", 
+            (f"%{nombre}%", f"%{razonSocial}%", f"%{pais}%", f"%{idioma}%")
+        )
+
+        proveedores = cursor.fetchall()
+        paginaActual = 0  # Reiniciar a la primera página al buscar
+        mostrarPagina()
+
+    def mostrarPagina():
+        """Muestra los resultados de la página actual sin borrar toda la ventana."""
+        for widget in resultadosFrame.winfo_children():
+            widget.destroy()  # Limpiar resultados anteriores
+
+        if not proveedores:
+            tkinter.Label(resultadosFrame, text="No se encontraron proveedores.").pack()
+            return
+
+        itemsPorPagina = 1
+        totalPaginas = math.ceil(len(proveedores) / itemsPorPagina)
+
+        inicio = paginaActual * itemsPorPagina
+        fin = inicio + itemsPorPagina
+        proveedorMostrado = proveedores[inicio:fin]
+
+        if proveedorMostrado:
+            proveedor = proveedorMostrado[0]
+            textoProveedor = (
+                f"ID: {proveedor[0]}\n"
+                f"Nombre: {proveedor[1]}\n"
+                f"Dirección: {proveedor[2]}\n"
+                f"Teléfono: {proveedor[3]}\n"
+                f"Email: {proveedor[4]}\n"
+                f"Razón Social: {proveedor[5]}\n"
+                f"País: {proveedor[6]}\n"
+                f"Idioma: {proveedor[7]}\n"
+                f"Precio: {proveedor[8]}"
+            )
+            tkinter.Label(resultadosFrame, text=textoProveedor, justify="left").pack()
+
+        etiquetaPagina.config(text=f"Página {paginaActual + 1} de {totalPaginas}")
+
+        # Habilitar o deshabilitar botones según la página
+        botonAnterior.config(state=tkinter.NORMAL if paginaActual > 0 else tkinter.DISABLED)
+        botonSiguiente.config(state=tkinter.NORMAL if paginaActual < totalPaginas - 1 else tkinter.DISABLED)
+
+    def anterior():
+        """Cambia a la página anterior si es posible."""
+        nonlocal paginaActual
+        if paginaActual > 0:
+            paginaActual -= 1
+            mostrarPagina()
+
+    def siguiente():
+        """Cambia a la página siguiente si es posible."""
+        nonlocal paginaActual
+        if paginaActual < math.ceil(len(proveedores) / 1) - 1:
+            paginaActual += 1
+            mostrarPagina()
+
+    # Botón para buscar
+    botonEnviar = tkinter.Button(ventana, text="Buscar", command=buscarPorDatos)
+    botonEnviar.pack()
+
+    # Botón para volver
+    def volverAtras():
+        ventanaPrincipal()
+
+    botonVolver = tkinter.Button(ventana, text="Volver", command=volverAtras)
+    botonVolver.pack()
+
+    # Botones de navegación
+    botonAnterior = tkinter.Button(botonesFrame, text="Anterior", command=anterior, state=tkinter.DISABLED)
+    botonAnterior.pack(side=tkinter.LEFT, padx=10)
+
+    etiquetaPagina = tkinter.Label(botonesFrame, text="Página 0 de 0")
+    etiquetaPagina.pack(side=tkinter.LEFT)
+
+    botonSiguiente = tkinter.Button(botonesFrame, text="Siguiente", command=siguiente, state=tkinter.DISABLED)
+    botonSiguiente.pack(side=tkinter.RIGHT, padx=10)
+
+
+def modificarProveedor():
+
+    #limpiamos ventana
+    for elemento in ventana.winfo_children():
+        elemento.destroy()
+    # Crear el formulario de proveedor
+    tituloLabel = tkinter.Label(ventana, text="Modificar Proveedor:")
+    tituloLabel.pack()
+    
+    idLabel = tkinter.Label(ventana, text="ID del proveedor:")
+    idLabel.pack()
+    idCajaTexto = tkinter.Entry(ventana)
+    idCajaTexto.pack() 
+
+    def pedirDatosAModificar():
+        id = idCajaTexto.get().strip()
+        cursor.execute("SELECT * FROM proveedores WHERE codigo = ?", (id,))
+        proveedor = cursor.fetchone()
+
+        if not proveedor:
+            messagebox.showinfo("ERROR", "ID de proveedor no existe")
+            return
+
+        for elemento in ventana.winfo_children():
+            elemento.destroy()
+        #montamos formulario de moficiacion
+        tituloLabel = tkinter.Label(ventana, text="Ingresa los datos del nuevo proveedor:")
+        tituloLabel.pack()
+        
+        nombreLabel = tkinter.Label(ventana, text="Nombre:")
+        nombreLabel.pack()
+        nombreCajaTexto = tkinter.Entry(ventana)
+        nombreCajaTexto.pack()
+
+        direccionLabel = tkinter.Label(ventana, text="Dirección:")
+        direccionLabel.pack()
+        direccionCajaTexto = tkinter.Entry(ventana)
+        direccionCajaTexto.pack()
+
+        telefonoLabel = tkinter.Label(ventana, text="Teléfono:")
+        telefonoLabel.pack()
+        telefonoCajaTexto = tkinter.Entry(ventana)
+        telefonoCajaTexto.pack()
+
+        emailLabel = tkinter.Label(ventana, text="Email:")
+        emailLabel.pack()
+        emailCajaTexto = tkinter.Entry(ventana)
+        emailCajaTexto.pack()
+
+        razonSocialLabel = tkinter.Label(ventana, text="Razón Social:")
+        razonSocialLabel.pack()
+        razonSocialCajaTexto = tkinter.Entry(ventana)
+        razonSocialCajaTexto.pack()
+
+        paisLabel = tkinter.Label(ventana, text="País:")
+        paisLabel.pack()
+        paisCajaTexto = tkinter.Entry(ventana)
+        paisCajaTexto.pack()
+
+        idiomaLabel = tkinter.Label(ventana, text="Idioma:")
+        idiomaLabel.pack()
+        idiomaCajaTexto = tkinter.Entry(ventana)
+        idiomaCajaTexto.pack()
+
+        precioLabel = tkinter.Label(ventana, text="Precio:")
+        precioLabel.pack()
+        precioCajaTexto = tkinter.Entry(ventana)
+        precioCajaTexto.pack()
+
+        def cargarModificacion():
+            # Mostrar valores actuales y permitir modificar solo si el usuario ingresa algo nuevo
+            nombre = nombreCajaTexto.get().strip() or proveedor[1]
+            direccion = direccionCajaTexto.get().strip() or proveedor[2]
+            telefono = telefonoCajaTexto.get().strip() or proveedor[3]
+            email = emailCajaTexto.get().strip() or proveedor[4]
+            razonSocial = razonSocialCajaTexto.get().strip() or proveedor[5]
+            pais = paisCajaTexto.get().strip() or proveedor[6]
+            idioma = idiomaCajaTexto.get().strip() or proveedor[7]
+            precio = precioCajaTexto.get().strip() or proveedor[8]
+
+            # Actualizar los datos en la base de datos
+            cursor.execute("""
+                UPDATE proveedores 
+                SET nombre = ?, direccion = ?, telefono = ?, email = ?, razonSocial = ?, pais = ?, idioma = ?, precio = ?
+                WHERE codigo = ?
+            """, (nombre, direccion, telefono, email, razonSocial, pais, idioma, precio, id))
+
+            conn.commit()
+
+            messagebox.showinfo("Exito", "Proveedor modificado")
+            #cargo de nuevo modificarProveedor para volver atrás
+            modificarProveedor()
+
+        botonEnviar = tkinter.Button(ventana, text="Modificar", command=cargarModificacion)
+        botonEnviar.pack()
+
+        def volverAtras():
+            modificarProveedor()
+
+        botonVolver = tkinter.Button(ventana, text="Volver", command=volverAtras)
+        botonVolver.pack()
+
+    botonEnviar = tkinter.Button(ventana, text="Modificar", command=pedirDatosAModificar)
+    botonEnviar.pack()
+
+    def volverAtras():
+        ventanaPrincipal()
+
+    botonVolver = tkinter.Button(ventana, text="Volver", command=volverAtras)
+    botonVolver.pack()
+
+# <--------------------------------- MAIN --------------------------------->
+
+# Mostrar la ventana principal
+ventanaPrincipal()
+
+# Iniciar la aplicación
+ventana.mainloop()
+
+# Cerrar la conexión a la base de datos
+conn.close()
